@@ -1,0 +1,23 @@
+post_install() {
+    if [ "$(getent group rtkit | cut -d ":" -f 3)" != "133" ]; then
+        groupadd -fg 133 rtkit
+    fi
+    if [ "$(getent passwd rtkit | cut -d ":" -f 3)" != "133" ]; then
+        useradd  -c "RealtimeKit" \
+                 -d /proc         \
+                 -u 133           \
+                 -g rtkit         \
+                 -s /bin/false    \
+                 rtkit
+
+    fi
+}
+
+post_upgrade() {
+    post_install
+}
+
+post_remove() {
+    groupdel rtkit 2>/dev/null || true
+    userdel rtkit 2>/dev/null  || true
+}
